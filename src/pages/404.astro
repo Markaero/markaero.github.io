@@ -1,0 +1,7 @@
+---
+import Page from '../layouts/Page.astro';
+import {path} from '../lib/posts';
+---
+<Page title="找不到頁面">
+  <div class="inner narrow prose"><h1>找不到這一頁</h1><p>網址可能已經變更。<a href={path()}>回到文章列表</a></p></div>
+</Page>

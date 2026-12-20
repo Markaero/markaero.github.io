@@ -1,0 +1,30 @@
+---
+import {render} from 'astro:content';
+import Page from '../../layouts/Page.astro';
+import {articles, slug, dateISO, dateText, path, permalink, type Post} from '../../lib/posts';
+export async function getStaticPaths() {
+  const {posts} = await articles();
+  return posts.map((post,i)=>({
+    params:{id:slug(post)},
+    props:{post, next:posts[i+1] || posts[0]},
+  }));
+}
+interface Props { post:Post; next:Post }
+const {post,next} = Astro.props;
+const {Content} = await render(post);
+---
+<Page title={post.data.title} current="" summary={post.data.description}>
+  <article class="narrow inner">
+    <header class="story-head">
+      <div class="meta">
+        <time datetime={dateISO(post)}>{dateText(post)}</time>
+      </div>
+      <h1>{post.data.title}</h1>
+    </header>
+    <div class="prose"><Content/></div>
+    <nav class="read-more" aria-label="延伸閱讀">
+      <a href={path()}>全部文章</a>
+      {next && next.id !== post.id && <a href={permalink(next)}><small>接著讀</small>{next.data.title}</a>}
+    </nav>
+  </article>
+</Page>

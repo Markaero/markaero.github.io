@@ -1,0 +1,14 @@
+---
+import Page from '../layouts/Page.astro';
+import {site} from '../site';
+import {path} from '../lib/posts';
+---
+<Page current="about/" title="關於">
+  <section class="narrow inner">
+    <h1>關於我</h1>
+    <div class="prose">
+      {site.about.map(line=><p>{line}</p>)}
+      <p><a href={path()}>瀏覽文章</a></p>
+    </div>
+  </section>
+</Page>

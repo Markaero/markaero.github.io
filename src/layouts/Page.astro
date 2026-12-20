@@ -1,0 +1,106 @@
+---
+import '@fontsource/lora/latin-600.css';
+import '@fontsource/noto-serif-tc/600.css';
+import '../styles/main.css';
+import {site} from '../site';
+import {path} from '../lib/posts';
+import Icon from '../components/Icon.astro';
+interface Props { title?: string; summary?: string; current?: string; }
+const { title, summary, current } = Astro.props;
+
+const fullTitle = title ? title + ' · ' + site.name : site.name;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+---
+<!doctype html>
+<html lang="zh-Hant-TW">
+  <head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width,initial-scale=1"/>
+    <meta name="description" content={summary || site.description}/>
+    <meta name="color-scheme" content="light dark" />
+    <link rel="canonical" href={canonical} />
+    <meta property="og:title" content={fullTitle}/>
+    <meta property="og:description" content={summary || site.description}/>
+    <meta property="og:locale" content="zh_TW" />
+    <link rel="icon" type="image/svg+xml" href={path('mark.svg')}/>
+    <link rel="alternate" type="application/rss+xml" title={site.name} href={path('rss.xml')}/>
+    <title>{fullTitle}</title>
+    <script is:inline>
+      try {
+        document.documentElement.dataset.theme = localStorage.getItem('notes-theme') || 'light';
+      } catch {}
+    </script>
+  </head>
+  <body>
+    <a href="#content" class="skip">跳到內文</a>
+    <header class="wrap top">
+      <a class="brand" href={path()}>{site.name}</a>
+      <nav aria-label="網站導覽">
+        <a href={path('about/')} aria-current={current==='about/' ? 'page':undefined}>關於</a>
+        <button id="find" aria-label="搜尋文章" title="搜尋文章 ( / )" aria-haspopup="dialog">搜尋</button>
+        <a href={path('rss.xml')} lang="en">RSS</a>
+      </nav>
+    </header>
+    <main id="content" class="wrap"><slot/></main>
+    <footer class="wrap foot">
+      <span>© {new Date().getFullYear()} {site.author}</span>
+      <button id="theme">深色模式</button>
+    </footer>
+    <dialog id="search" data-source={path('search.json')} aria-label="搜尋文章">
+      <div class="field"><Icon name="search"/>
+        <input autofocus type="search" autocomplete="off" placeholder="搜尋標題或內文" aria-label="搜尋標題或內文" />
+        <button aria-label="關閉搜尋"><Icon name="close"/></button>
+      </div>
+      <p class="status" role="status"></p>
+      <div class="results"></div>
+    </dialog>
+    <script>
+      const root = document.documentElement;
+      const theme = document.querySelector<HTMLButtonElement>('#theme')!;
+      const syncTheme = () => { theme.textContent = root.dataset.theme === 'dark' ? '淺色模式' : '深色模式'; };
+      syncTheme();
+      theme.onclick = () => {
+        root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+        syncTheme();
+        try {localStorage.setItem('notes-theme',root.dataset.theme);} catch {}
+      };
+      const modal = document.querySelector<HTMLDialogElement>('#search')!;
+      const query = modal.querySelector('input')!;
+      const status = modal.querySelector('.status')!;
+      const results = modal.querySelector('.results')!;
+      let items: {href:string; title:string; date:string; words:string}[] | undefined;
+      async function load() {
+        if (items) return;
+        status.textContent = '讀取文章中…';
+        try {
+          const r = await fetch(modal.dataset.source!);
+          if (!r.ok) throw new Error();
+          items = await r.json();
+          search();
+        } catch { status.textContent = '無法讀取文章，請關閉搜尋後再試。'; }
+      }
+      function search() {
+        if (!items) return;
+        const term = query.value.trim().toLocaleLowerCase();
+        const hits = items.filter(item => term.split(/\s+/).every(word=> item.words.includes(word)));
+        results.replaceChildren();
+        status.textContent = hits.length ? (term ? '找到 ' + hits.length + ' 篇文章' : '所有文章') : '沒有符合的文章，換個關鍵字試試。';
+        for (const hit of hits) {
+          const row = document.createElement('a'), date = document.createElement('span');
+          row.href = hit.href; row.textContent = hit.title; date.textContent = hit.date;
+          row.append(date); results.append(row);
+        }
+      }
+      function openSearch(){ query.value = ''; modal.showModal(); query.focus(); items ? search() : void load(); }
+      document.querySelector<HTMLButtonElement>('#find')!.onclick = openSearch;
+      modal.querySelector('button')!.onclick = () => modal.close();
+      modal.onclick = e => {if(e.target===modal) modal.close();};
+      query.oninput = search;
+      query.onkeydown = e => {if(e.key === 'Enter' && !e.isComposing) results.querySelector('a')?.click();};
+      window.addEventListener('keydown', e => {
+        if (modal.open || e.altKey || e.ctrlKey || e.metaKey || e.key!=='/' || e.target instanceof HTMLInputElement) return;
+        e.preventDefault(); openSearch();
+      });
+    </script>
+  </body>
+</html>

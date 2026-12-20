@@ -1,0 +1,22 @@
+---
+import Page from '../layouts/Page.astro';
+import {articles, dateISO, permalink} from '../lib/posts';
+const {posts} = await articles();
+const years = [...new Set(posts.map(p => dateISO(p).slice(0,4)))];
+---
+<Page>
+  <h1 class="sr">文章</h1>
+  <section class="index" aria-label="文章索引">
+    {!posts.length && <p>第一篇文章還在寫。</p>}
+    {years.map(year => <section class="year">
+      <h2>{year}</h2>
+      <ul>
+        {posts.filter(p=>dateISO(p).startsWith(year)).map(post=>
+          <li>
+            <time datetime={dateISO(post)}>{dateISO(post).slice(5).replace('-','/')}</time>
+            <a href={permalink(post)}>{post.data.title}</a>
+          </li>)}
+      </ul>
+    </section>)}
+  </section>
+</Page>
