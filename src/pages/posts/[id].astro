@@ -13,7 +13,7 @@ interface Props { post:Post; next:Post }
 const {post,next} = Astro.props;
 const {Content} = await render(post);
 ---
-<Page title={post.data.title} current="" summary={post.data.description}>
+<Page title={post.data.title} summary={post.data.description}>
   <article class="narrow inner">
     <header class="story-head">
       <div class="meta">

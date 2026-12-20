@@ -5,8 +5,8 @@ import '../styles/main.css';
 import {site} from '../site';
 import {path} from '../lib/posts';
 import Icon from '../components/Icon.astro';
-interface Props { title?: string; summary?: string; current?: string; }
-const { title, summary, current } = Astro.props;
+interface Props { title?: string; summary?: string; }
+const { title, summary } = Astro.props;
 
 const fullTitle = title ? title + ' · ' + site.name : site.name;
 const canonical = new URL(Astro.url.pathname, Astro.site);
@@ -36,7 +36,6 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <header class="wrap top">
       <a class="brand" href={path()}>{site.name}</a>
       <nav aria-label="網站導覽">
-        <a href={path('about/')} aria-current={current==='about/' ? 'page':undefined}>關於</a>
         <button id="find" aria-label="搜尋文章" title="搜尋文章 ( / )" aria-haspopup="dialog">搜尋</button>
         <a href={path('rss.xml')} lang="en">RSS</a>
       </nav>

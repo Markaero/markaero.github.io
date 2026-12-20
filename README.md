@@ -2,7 +2,7 @@
 
 [markaero.github.io](https://markaero.github.io/) · [RSS](https://markaero.github.io/rss.xml)
 
-用 Astro 建置的繁體中文部落格。文章依日期排列，支援全文搜尋與深色模式。站名和自介在 `src/site.ts`。
+用 Astro 建置的繁體中文部落格。文章依日期排列，支援全文搜尋與深色模式。站名、作者和網站說明在 `src/site.ts`。
 
 ## 寫文章
 
